@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Node / Ganache
+node_modules/
+
+# Secrets (never commit private keys)
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
