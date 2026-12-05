@@ -35,6 +35,7 @@ contract TaxiBooking {
     event RideStarted(uint256 indexed rideId);
     event RideCompleted(uint256 indexed rideId);
     event PaymentReleased(uint256 indexed rideId, address indexed driver, uint256 amount);
+    event RideCancelled(uint256 indexed rideId, address indexed passenger, uint256 refund);
 
     // Only UrbanMove can call functions marked with this
     modifier onlyOwner() {
@@ -135,6 +136,20 @@ contract TaxiBooking {
         require(sent, "Payment failed");
 
         emit PaymentReleased(_rideId, ride.driver, ride.fare);
+    }
+
+    /// @notice Passenger cancels before any driver accepts; the full fare is refunded
+    function cancelRide(uint256 _rideId) external rideExists(_rideId) {
+        Ride storage ride = rides[_rideId];
+        require(ride.status == RideStatus.Booked, "Ride can only be cancelled before acceptance");
+        require(msg.sender == ride.passenger, "Only the passenger can cancel");
+
+        // Update the status before refunding, so a refund can never happen twice
+        ride.status = RideStatus.Cancelled;
+        (bool sent, ) = payable(ride.passenger).call{value: ride.fare}("");
+        require(sent, "Refund failed");
+
+        emit RideCancelled(_rideId, ride.passenger, ride.fare);
     }
 
     /// @notice ETH currently held by the contract for unpaid rides
