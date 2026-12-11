@@ -28,6 +28,13 @@ done
 echo "Ganache running (chain id 1337)."
 echo
 
-# Use python3 if it works, otherwise python (Windows often only has python)
-if python3 --version >/dev/null 2>&1; then PYTHON=python3; else PYTHON=python; fi
+# Find a working Python 3: python3 (Mac/Linux), python, or py (Windows launcher)
+PYTHON=""
+for candidate in python3 python py; do
+  if "$candidate" --version >/dev/null 2>&1; then PYTHON=$candidate; break; fi
+done
+if [ -z "$PYTHON" ]; then
+  echo "Python 3 not found. Install it from python.org, then reopen this terminal."
+  exit 1
+fi
 "$PYTHON" scripts/interact.py
